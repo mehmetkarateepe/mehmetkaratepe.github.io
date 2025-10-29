@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MEHMET CASINO — Slot & Zeplin</title>
+<style>
+:root{
+  --bg:#0b0f1a;--card:#111728;--text:#e9eef7;--muted:#a7b0c1;
+  --primary:#00e5ff;--primary-dim:#00bbd4;--accent:#ff2d55;
+  --success:#00e676;--danger:#ff3b30;--shadow:0 10px 30px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial;
+  background:radial-gradient(80vw 60vh at 20% 10%,#0e1530 0%,var(--bg) 60%);
+  color:var(--text)}
+.wrap{width:min(1150px,96vw);margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+h1{margin:0;font-size:clamp(20px,2.3vw,28px)}.badge{color:var(--primary);font-weight:800;text-shadow:0 0 12px rgba(0,229,255,.55)}
+.wallet{display:flex;gap:14px;align-items:center}
+.wallet strong{font-size:16px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;letter-spacing:.3px;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s ease}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn-ghost{background:#223058;color:var(--text)}
+.btn-small{padding:8px 10px;border-radius:10px}
+
+.nav{display:flex;gap:8px;margin:8px 0 14px}
+.tab-btn{border:1px solid #1c2440;background:#121a37;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+.tab-btn.active{background:linear-gradient(180deg,var(--primary) 0%,var(--primary-dim) 100%);color:#032128}
+
+.grid{display:grid;gap:14px;grid-template-columns:2fr 1fr}
+.card{background:linear-gradient(180deg,#131a33 0%,var(--card) 100%);border:1px solid #1c2440;border-radius:16px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.section{display:none}.section.active{display:block}
+
+.stage{padding:14px}
+canvas{width:100%;height:420px;background:#0f1427;border-radius:12px;border:1px solid #1b2242;display:block}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.mult{font-size:clamp(22px,3.2vw,36px);font-weight:800;color:var(--success);text-shadow:0 0 18px rgba(0,230,118,.35)}
+.status{color:var(--muted);font-size:13px}
+
+.panel{padding:16px;display:grid;gap:12px;align-content:start}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.inp{display:flex;border:1px solid #243056;border-radius:10px;overflow:hidden;background:#0e1429}
+.inp input{width:100%;padding:10px 12px;color:var(--text);font-size:16px;background:transparent;border:0;outline:none}
+.inp button{background:#26314f;color:var(--text);border:0;padding:0 12px;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #2b385f;background:#121a37;color:var(--text);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer}
+
+.slot-reels{display:flex;justify-content:center;gap:18px;margin:16px 0}
+.slot-box{width:140px;height:140px;display:grid;place-items:center;background:#1a1f35;border:1px solid #243056;border-radius:14px;font-size:56px}
+.pay{color:var(--muted);font-size:12px;padding:10px}
+@media (max-width:960px){.grid{grid-template-columns:1fr}canvas{height:360px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎰 <span class="badge">MEHMET CASINO</span> — Slot & Zeplin</h1>
+    <div class="wallet">
+      <strong>Bakiye: <span id="wallet">₺1000</span></strong>
+      <button id="add100" class="btn btn-ghost btn-small">+₺100</button>
+      <button id="reset" class="btn btn-ghost btn-small">Sıfırla</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="tab-btn active" data-tab="slot">🎰 Slot</button>
+    <button class="tab-btn" data-tab="zep">🎈 Zeplin</button>
+  </nav>
+
+  <!-- SLOT SECTION -->
+  <section id="slot" class="section active">
+    <div class="grid">
+      <div class="card stage">
+        <h3>Slot</h3>
+        <div class="slot-reels">
+          <div class="slot-box" id="r1">🍒</div>
+          <div class="slot-box" id="r2">🍋</div>
+          <div class="slot-box" id="r3">🍉</div>
+        </div>
+        <div class="hud">
+          <div class="status" id="slotStatus">Hazır.</div>
+          <div class="pay">Ödüller: 💎x20 | 🔔x8 | 🍉x5 | 🍋x3 | 🍒x2 • (İkili eşleşme x2)</div>
+        </div>
+      </div>
+
+      <aside class="card panel">
+        <div class="row"><label>Bahis</label>
+          <div class="inp"><input id="slotBet" type="number" value="10" min="1" step="1" /></div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-add="5">+5</button>
+          <button class="chip" data-add="10">+10</button>
+          <button class="chip" data-add="50">+50</button>
+          <button class="chip" data-add="-10">-10</button>
+        </div>
+        <button id="slotSpin" class="btn" style="background:linear-gradient(180deg,var(--primary) 0%,var(--primary-dim) 100%);color:#00222a;">SPIN</button>
+        <button id="slotAuto" class="btn btn-ghost">AUTO</button>
+        <button id="slotStop" class="btn" style="background:linear-gradient(180deg,var(--danger),#c62828);color:#fff;">STOP</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ZEP SECTION -->
+  <section id="zep" class="section">
+    <div class="grid">
+      <div class="card stage">
+        <h3>Zeplin</h3>
+        <canvas id="chart" width="1000" height="440"></canvas>
+        <div class="hud">
+          <div class="mult"><span id="mult">1.00x</span></div>
+          <div class="status" id="status">Hazır.</div>
+        </div>
+      </div>
+
+      <aside class="card panel">
+        <div class="row"><label>Bahis</label>
+          <div class="inp"><input id="bet" type="number" value="50" min="1" step="1" /><button id="betMax">MAX</button></div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-add="10">+10</button>
+          <button class="chip" data-add="50">+50</button>
+          <button class="chip" data-add="100">+100</button>
+          <button class="chip" data-add="-10">-10</button>
+        </div>
+        <button id="btnStart" class="btn" style="background:linear-gradient(180deg,var(--primary) 0%,var(--primary-dim) 100%);color:#00222a;">Uçuşu Başlat</button>
+        <button id="btnCash" class="btn" style="background:linear-gradient(180deg,var(--success),#00b85a);color:#002e1d;" disabled>Nakde Çevir</button>
+        <button id="btnStop" class="btn" style="background:linear-gradient(180deg,var(--danger),#c62828);color:#fff;" disabled>Durdur</button>
+        <div class="row"><label>Oto Nakit (x)</label><div class="inp"><input id="autoCash" type="number" min="1.01" step="0.01" placeholder="ör. 2.00" /></div></div>
+        <small class="status">Not: Eğitim amaçlı simülatördür; gerçek para içermez.</small>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ========= ORTAK CÜZDAN ========= */
+const walletEl = document.getElementById('wallet');
+let balance = Number(localStorage.getItem('mehmet_wallet')||1000);
+const fmtMoney = v=>'₺'+Math.max(0,Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function syncWallet(){ walletEl.textContent = fmtMoney(balance); localStorage.setItem('mehmet_wallet', balance); }
+syncWallet();
+document.getElementById('add100').onclick=()=>{ balance+=100; syncWallet(); }
+document.getElementById('reset').onclick=()=>{ balance=1000; syncWallet(); }
+
+/* ========= SEKMELER ========= */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ========= SLOT ========= */
+const SYM = ["diamond","bell","watermelon","lemon","cherry"];
+const EMO = {diamond:"💎", bell:"🔔", watermelon:"🍉", lemon:"🍋", cherry:"🍒"};
+const PAY = {diamond:20, bell:8, watermelon:5, lemon:3, cherry:2};
+
+const r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
+const slotStatus = document.getElementById('slotStatus');
+const slotBetInput = document.getElementById('slotBet');
+document.querySelectorAll('#slot .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{ slotBetInput.value = Math.max(1,(Number(slotBetInput.value)||0)+Number(c.dataset.add)); });
+});
+
+let auto=false, spinning=false, spinTimer=null;
+document.getElementById('slotAuto').onclick=()=>{ auto=!auto; slotStatus.textContent = 'Auto: '+(auto?'Açık':'Kapalı'); if(auto && !spinning) spin(); }
+document.getElementById('slotStop').onclick=()=>{ auto=false; slotStatus.textContent='Auto: Kapalı'; }
+document.getElementById('slotSpin').onclick=spin;
+
+function spin(){
+  if(spinning) return;
+  let bet = Math.max(1, Math.floor(Number(slotBetInput.value)||0));
+  if(bet>balance){ slotStatus.textContent='Yetersiz bakiye'; auto=false; return; }
+  balance -= bet; syncWallet();
+
+  spinning=true; slotStatus.textContent='Dönüyor...';
+  const reels=[r1,r2,r3];
+  const seq=[[],[],[]];
+  for(let i=0;i<3;i++){ // anim verisi
+    for(let t=0;t<15+i*4;t++) seq[i].push(SYM[Math.floor(Math.random()*SYM.length)]);
+  }
+  let t=0;
+  spinTimer=setInterval(()=>{
+    reels.forEach((lbl,i)=>{ lbl.textContent = EMO[ seq[i][Math.min(t,seq[i].length-1)] ]; });
+    t++;
+    if(t>Math.max(...seq.map(s=>s.length))){
+      clearInterval(spinTimer);
+      // final sonuçlar
+      const finals = reels.map(lbl =>{
+        // son görünen emojiyi ada çevir
+        const emoji = lbl.textContent;
+        return Object.keys(EMO).find(k=>EMO[k]===emoji) || "cherry";
+      });
+      // ödül
+      let win=0;
+      if(finals[0]===finals[1] && finals[1]===finals[2]){
+        win = bet * (PAY[finals[0]]||0);
+        slotStatus.textContent = `JACKPOT! ${EMO[finals[0]]} ×3  +${fmtMoney(win)}`;
+      }else if(new Set(finals).size===2){
+        win = bet*2;
+        slotStatus.textContent = `İkili eşleşme! +${fmtMoney(win)}`;
+      }else{
+        slotStatus.textContent = `Olmadı, tekrar dene 😅`;
+      }
+      balance += win; syncWallet();
+      spinning=false;
+      if(auto) setTimeout(spin, 250);
+    }
+  }, 60);
+}
+
+/* ========= ZEPLIN ========= */
+const ctx = document.getElementById('chart').getContext('2d');
+const dom = {
+  mult: document.getElementById('mult'),
+  status: document.getElementById('status'),
+  bet: document.getElementById('bet'),
+  betMax: document.getElementById('betMax'),
+  chips: Array.from(document.querySelectorAll('#zep .chip')),
+  start: document.getElementById('btnStart'),
+  cash: document.getElementById('btnCash'),
+  stop: document.getElementById('btnStop'),
+  autoCash: document.getElementById('autoCash')
+};
+dom.betMax.onclick=()=>{ dom.bet.value = Math.max(1,balance); }
+dom.chips.forEach(b=>b.onclick=()=>{ const add=Number(b.dataset.add); dom.bet.value=Math.max(1,(Number(dom.bet.value)||0)+add); });
+
+let state='idle', t0=0, crashAtX=1.0, raf=0, path=[];
+function sampleCrash(alpha=2.0,xmin=1.01){ const u=Math.random(); return Math.pow(1-u,-1/alpha)*xmin; }
+function multiplierAt(ms){ const k=0.0012; return Math.max(1, Math.exp(k*ms)); }
+const fmtX = x=>x.toFixed(2)+'x';
+function setStatus(s){ dom.status.textContent=s; }
+function setMult(x){ dom.mult.textContent=fmtX(x); }
+
+function resetCanvas(){
+  const c=ctx.canvas; ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#1b2242'; ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){ const y=c.height-i*(c.height/10); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(c.width,y); ctx.stroke(); }
+  path.length=0;
+}
+
+function startFlight(){
+  if(state!=='idle')return;
+  const bet=Math.max(1, Math.floor(Number(dom.bet.value)||0));
+  if(bet>balance){ setStatus('Yetersiz bakiye.'); return; }
+  balance-=bet; syncWallet();
+  state='flying'; dom.start.disabled=true; dom.cash.disabled=false; dom.stop.disabled=false;
+  crashAtX = Math.max(1.01, sampleCrash()); t0=performance.now();
+  resetCanvas(); setStatus('Uçuş başladı…'); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+}
+function cashOut(){
+  if(state!=='flying')return;
+  const x = multiplierAt(performance.now()-t0);
+  const bet=Math.max(1, Math.floor(Number(dom.bet.value)||0));
+  const win=Math.floor(bet*x); balance+=win; syncWallet();
+  endRound('Nakde çevrildi: +'+fmtMoney(win), true);
+}
+function stopFlight(){ if(state==='flying') endRound('Durduruldu (nakit alınmadı).'); }
+function endRound(msg,soft=false){ state='idle'; dom.start.disabled=false; dom.cash.disabled=true; dom.stop.disabled=true; setStatus(msg+(soft?'':' • Tekrar deneyin.')); }
+
+function tick(now){
+  const c=ctx.canvas, ms=now-t0, x=multiplierAt(ms); setMult(x);
+  const auto=parseFloat(dom.autoCash.value); if(state==='flying' && !isNaN(auto)&&auto>1&&x>=auto){ cashOut(); return; }
+  const px=Math.min(c.width-10,(ms/3000)*c.width);
+  const py=c.height - Math.min(c.height-10,(Math.log(x)/Math.log(10))*(c.height-20));
+  path.push([px,py]);
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#1b2242'; ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){ const y=c.height-i*(c.height/10); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(c.width,y); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0,c.height-2); ctx.lineWidth=3; ctx.strokeStyle='#00ffd0';
+  for(const [x1,y1] of path){ ctx.lineTo(x1,y1); } ctx.stroke();
+  // zeplin
+  const zx=path.length?path[path.length-1][0]:0, zy=path.length?path[path.length-1][1]:c.height-40;
+  ctx.save(); ctx.translate(zx,zy); ctx.fillStyle='#00e5ff'; ctx.shadowColor='#00e5ff'; ctx.shadowBlur=16;
+  ctx.beginPath(); ctx.ellipse(0,0,22,12,0,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0; ctx.restore();
+  if(x>=crashAtX){ drawCrash(zx,zy); endRound('Patladı: '+fmtX(crashAtX)); return; }
+  raf=requestAnimationFrame(tick);
+}
+function drawCrash(x,y){ for(let i=0;i<10;i++){ const a=(Math.PI*2)*(i/10), r=10+Math.random()*16; ctx.beginPath(); ctx.strokeStyle=i%2?'#ff2d55':'#ffd166'; ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r); ctx.stroke(); } }
+
+document.getElementById('btnStart').onclick=startFlight;
+document.getElementById('btnCash').onclick=cashOut;
+document.getElementById('btnStop').onclick=stopFlight;
+window.addEventListener('keydown',e=>{
+  if(document.getElementById('zep').classList.contains('active')){
+    if(e.code==='Space'){ e.preventDefault(); if(state==='flying') cashOut(); else startFlight(); }
+    if(e.key==='c'||e.key==='C') cashOut();
+    if(e.key==='s'||e.key==='S') stopFlight();
+  }else{
+    if(e.code==='Space'){ e.preventDefault(); if(!spinning) spin(); }
+  }
+});
+resetCanvas(); setMult(1.00);
+</script>
+</body>
+</html>
